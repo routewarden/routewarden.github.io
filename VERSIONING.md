@@ -10,10 +10,10 @@ Routewarden uses `docs/version.json` as the **single source of truth** for versi
 
 ```json
 {
-  "traefik": "v1.8.0",
-  "caddy": "v1.8.0",
-  "nginx": "v1.8.0",
-  "cli": "v5.5.0"
+  "traefik": "v1.8.1",
+  "caddy": "v1.8.1",
+  "nginx": "v1.8.1",
+  "cli": "v5.5.1"
 }
 ```
 
@@ -30,16 +30,16 @@ You can update any individual application's version in `docs/version.json` and s
 
 ```bash
 # Update Caddy Warden documentation version:
-node scripts/sync-version.mjs --caddy v1.8.0
+node scripts/sync-version.mjs --caddy v1.8.1
 
 # Update Traefik Warden documentation version:
-node scripts/sync-version.mjs --traefik v1.8.0
+node scripts/sync-version.mjs --traefik v1.8.1
 
 # Update NGINX Warden documentation version:
-node scripts/sync-version.mjs --nginx v1.8.0
+node scripts/sync-version.mjs --nginx v1.8.1
 
 # Update CLI (rwarden & rwarden tcp) version:
-node scripts/sync-version.mjs --cli v5.5.0
+node scripts/sync-version.mjs --cli v5.5.1
 
 # Synchronize all apps using their current versions in docs/version.json:
 node scripts/sync-version.mjs

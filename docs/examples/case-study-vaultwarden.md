@@ -266,7 +266,7 @@ http {
                 "(?i)^/api/sends(/.*)?$",
                 "(?i)^/identity/connect/token$",
                 "(?i)^/(app|images|fonts|locales|scripts)(/.*)?$",
-                "(?i)^/(favicon\\.ico|manifest\\.json)$"
+                "(?i)^/(favicon\\\\.ico|manifest\\\\.json)$"
             },
             block_patterns = {
                 "(?i)^/.*$"

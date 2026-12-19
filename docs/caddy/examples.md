@@ -188,7 +188,7 @@ const r4_json = buildSnippet({
     "(?i)^/api/server/features$",
     "(?i)^/api/assets(/.*)?$",
     "(?i)^/_app(/.*)?$",
-    "(?i)^/(favicon\\.ico|manifest\\.json)$"
+    "(?i)^/(favicon\\\\.ico|manifest\\\\.json)$"
   ],
   "blockPatterns": [
     "(?i)^/.*$"

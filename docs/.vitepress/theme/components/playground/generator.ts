@@ -49,6 +49,17 @@ export interface SnippetOptions {
   trustedProxiesList?: string[]
 }
 
+function formatCaddyArg(s: string): string {
+  if (!s.includes('`') && (s.includes('"') || s.endsWith('\\'))) {
+    return `\`${s}\``
+  }
+  return `"${s.replace(/"/g, '\\"')}"`
+}
+
+function formatYamlSingleQuoted(s: string): string {
+  return `'${s.replace(/'/g, "''")}'`
+}
+
 export function generateGatewaySnippet(opts: SnippetOptions): string {
   const {
     snippetFormat, enabled, debug, securityLog, enableDefaultPatterns, enableDefaultAllowPatterns,
@@ -71,12 +82,12 @@ export function generateGatewaySnippet(opts: SnippetOptions): string {
 
     if (blockList.length > 0) {
       out += `    block_patterns`
-      for (const p of blockList) out += ` "${p}"`
+      for (const p of blockList) out += ` ${formatCaddyArg(p)}`
       out += `\n`
     }
     if (allowList.length > 0) {
       out += `    allow_patterns`
-      for (const p of allowList) out += ` "${p}"`
+      for (const p of allowList) out += ` ${formatCaddyArg(p)}`
       out += `\n`
     }
     if (ipList.length > 0) {
@@ -134,12 +145,12 @@ export function generateGatewaySnippet(opts: SnippetOptions): string {
 
     if (blockList.length > 0) {
       out += `        block_patterns = {\n`
-      for (const p of blockList) out += `            "${p}",\n`
+      for (const p of blockList) out += `            ${JSON.stringify(p)},\n`
       out += `        },\n`
     }
     if (allowList.length > 0) {
       out += `        allow_patterns = {\n`
-      for (const p of allowList) out += `            "${p}",\n`
+      for (const p of allowList) out += `            ${JSON.stringify(p)},\n`
       out += `        },\n`
     }
     if (ipList.length > 0) {
@@ -210,11 +221,11 @@ export function generateGatewaySnippet(opts: SnippetOptions): string {
 
     if (blockList.length > 0) {
       out += `          blockPatterns:\n`
-      for (const p of blockList) out += `            - "${p}"\n`
+      for (const p of blockList) out += `            - ${formatYamlSingleQuoted(p)}\n`
     }
     if (allowList.length > 0) {
       out += `          allowPatterns:\n`
-      for (const p of allowList) out += `            - "${p}"\n`
+      for (const p of allowList) out += `            - ${formatYamlSingleQuoted(p)}\n`
     }
     if (ipList.length > 0) {
       out += `          allowedIps:\n`
@@ -265,12 +276,12 @@ export function generateGatewaySnippet(opts: SnippetOptions): string {
 
     if (blockList.length > 0) {
       out += `blockPatterns = [\n`
-      for (const p of blockList) out += `  "${p}",\n`
+      for (const p of blockList) out += `  ${JSON.stringify(p)},\n`
       out += `]\n`
     }
     if (allowList.length > 0) {
       out += `allowPatterns = [\n`
-      for (const p of allowList) out += `  "${p}",\n`
+      for (const p of allowList) out += `  ${JSON.stringify(p)},\n`
       out += `]\n`
     }
     if (ipList.length > 0) {
@@ -325,10 +336,10 @@ export function generateGatewaySnippet(opts: SnippetOptions): string {
       out += `      - "${prefix}.methods=${methodsList.join(',')}"\n`
     }
     blockList.forEach((p, idx) => {
-      out += `      - "${prefix}.blockPatterns[${idx}]=${p}"\n`
+      out += `      - ${formatYamlSingleQuoted(`${prefix}.blockPatterns[${idx}]=${p}`)}\n`
     })
     allowList.forEach((p, idx) => {
-      out += `      - "${prefix}.allowPatterns[${idx}]=${p}"\n`
+      out += `      - ${formatYamlSingleQuoted(`${prefix}.allowPatterns[${idx}]=${p}`)}\n`
     })
     ipList.forEach((ip, idx) => {
       out += `      - "${prefix}.allowedIps[${idx}]=${ip}"\n`
@@ -375,11 +386,11 @@ export function generateGatewaySnippet(opts: SnippetOptions): string {
     }
     if (blockList.length > 0) {
       out += `      blockPatterns:\n`
-      for (const p of blockList) out += `        - "${p}"\n`
+      for (const p of blockList) out += `        - ${formatYamlSingleQuoted(p)}\n`
     }
     if (allowList.length > 0) {
       out += `      allowPatterns:\n`
-      for (const p of allowList) out += `        - "${p}"\n`
+      for (const p of allowList) out += `        - ${formatYamlSingleQuoted(p)}\n`
     }
     if (ipList.length > 0) {
       out += `      allowedIps:\n`
@@ -423,12 +434,12 @@ export function generateGatewaySnippet(opts: SnippetOptions): string {
 
     if (blockList.length > 0) {
       out += `        block_patterns`
-      for (const p of blockList) out += ` "${p}"`
+      for (const p of blockList) out += ` ${formatCaddyArg(p)}`
       out += `\n`
     }
     if (allowList.length > 0) {
       out += `        allow_patterns`
-      for (const p of allowList) out += ` "${p}"`
+      for (const p of allowList) out += ` ${formatCaddyArg(p)}`
       out += `\n`
     }
     if (ipList.length > 0) {
@@ -488,12 +499,12 @@ export function generateGatewaySnippet(opts: SnippetOptions): string {
 
     if (blockList.length > 0) {
       out += `          block_patterns = {\n`
-      for (const p of blockList) out += `            "${p}",\n`
+      for (const p of blockList) out += `            ${JSON.stringify(p)},\n`
       out += `          },\n`
     }
     if (allowList.length > 0) {
       out += `          allow_patterns = {\n`
-      for (const p of allowList) out += `            "${p}",\n`
+      for (const p of allowList) out += `            ${JSON.stringify(p)},\n`
       out += `          },\n`
     }
     if (ipList.length > 0) {

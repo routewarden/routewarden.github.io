@@ -1,6 +1,6 @@
 {
   "name": "routewarden-docs",
-  "version": "v5.3.0",
+  "version": "v5.3.1",
   "description": "Documentation and examples wiki site for Routewarden",
   "private": true,
   "type": "module",
