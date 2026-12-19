@@ -774,6 +774,39 @@ test('playground engine & generator: comprehensive test matrix (100+ cases)', as
       assert.equal(res.statusCode, 200)
     })
 
+    await st.test('catch-all blockPatterns (?i)^/.*$ allows explicit allowPatterns alternation', () => {
+      const catchAllBlock = ['(?i)^/.*$']
+      const explicitAllow = ['(?i)^/(favicon\\.ico|manifest\\.json)$']
+      const resFavicon = evaluateRequest({
+        testPath: '/favicon.ico',
+        enableDefaultPatterns: false,
+        enableDefaultAllowPatterns: false,
+        customBlockList: catchAllBlock,
+        customAllowList: explicitAllow
+      })
+      assert.equal(resFavicon.verdict, 'ALLOW')
+      assert.equal(resFavicon.statusCode, 200)
+
+      const resManifest = evaluateRequest({
+        testPath: '/manifest.json',
+        enableDefaultPatterns: false,
+        enableDefaultAllowPatterns: false,
+        customBlockList: catchAllBlock,
+        customAllowList: explicitAllow
+      })
+      assert.equal(resManifest.verdict, 'ALLOW')
+      assert.equal(resManifest.statusCode, 200)
+
+      const resBlocked = evaluateRequest({
+        testPath: '/index.html',
+        enableDefaultPatterns: false,
+        enableDefaultAllowPatterns: false,
+        customBlockList: catchAllBlock,
+        customAllowList: explicitAllow
+      })
+      assert.equal(resBlocked.verdict, 'BLOCK')
+    })
+
     await st.test('clean unblocked route /api/v1/products passes', () => {
       const res = evaluateRequest({
         testPath: '/api/v1/products',
@@ -993,6 +1026,46 @@ test('playground engine & generator: comprehensive test matrix (100+ cases)', as
       assert.equal(parsed.response.powDifficulty, 20)
       assert.equal(parsed.response.powSecret, 'my-pow-secret-123')
       assert.equal(parsed.response.powTimeoutSeconds, 600)
+    })
+  })
+
+  await t.test('Section 16: Regex Escaping Across Generated Gateway Snippets', async (st) => {
+    const regexOpts = {
+      ...DEFAULT_SNIPPET_OPTS,
+      allowList: ['(?i)^/(favicon\\.ico|manifest\\.json)$', '(?i)^/quoted"path$', '(?i)^/single\'quote$'],
+      blockList: ['(?i)^/.*$']
+    }
+
+    await st.test('Caddyfile and K8s Caddy preserve single backslash and quote safely', () => {
+      for (const fmt of ['caddy', 'k8s_caddy']) {
+        const code = generateGatewaySnippet({ ...regexOpts, snippetFormat: fmt })
+        assert.ok(code.includes('"(?i)^/(favicon\\.ico|manifest\\.json)$"'), `${fmt} should keep single backslash`)
+        assert.ok(!code.includes('favicon\\\\.ico'), `${fmt} must not double-escape dots`)
+        assert.ok(code.includes('`(?i)^/quoted"path$`'), `${fmt} should wrap embedded quote in backticks`)
+      }
+    })
+
+    await st.test('Traefik YAML, K8s Traefik, and Docker Compose use single-quoted YAML strings', () => {
+      for (const fmt of ['traefik_yaml', 'k8s_traefik']) {
+        const code = generateGatewaySnippet({ ...regexOpts, snippetFormat: fmt })
+        assert.ok(code.includes("'(?i)^/(favicon\\.ico|manifest\\.json)$'"), `${fmt} should emit single-quoted single backslash`)
+        assert.ok(code.includes("'(?i)^/single''quote$'"), `${fmt} should double single quotes inside YAML single-quoted string`)
+      }
+      const dockerCode = generateGatewaySnippet({ ...regexOpts, snippetFormat: 'docker' })
+      assert.ok(dockerCode.includes("allowPatterns[0]=(?i)^/(favicon\\.ico|manifest\\.json)$'"))
+      assert.ok(dockerCode.includes("allowPatterns[2]=(?i)^/single''quote$'"))
+    })
+
+    await st.test('TOML, NGINX, K8s NGINX, and JSON double-escape backslashes for basic strings', () => {
+      for (const fmt of ['traefik_toml', 'nginx', 'k8s_nginx']) {
+        const code = generateGatewaySnippet({ ...regexOpts, snippetFormat: fmt })
+        assert.ok(code.includes('"(?i)^/(favicon\\\\.ico|manifest\\\\.json)$"'), `${fmt} should double-escape backslash`)
+        assert.ok(code.includes('"(?i)^/quoted\\"path$"'), `${fmt} should escape embedded double quotes`)
+      }
+      const jsonCode = generateGatewaySnippet({ ...regexOpts, snippetFormat: 'cli_json' })
+      const parsed = JSON.parse(jsonCode)
+      assert.deepEqual(parsed.allowPatterns, regexOpts.allowList)
+      assert.deepEqual(parsed.blockPatterns, regexOpts.blockList)
     })
   })
 })

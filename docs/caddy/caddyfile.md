@@ -63,7 +63,7 @@ const schema_code = buildSnippet({
     debug <true|false>                          # Default: false (verbose diagnostic logs)
     security_log <true|false>                   # Default: true (emit structured JSON audit events on stdout)
     enable_default_patterns <true|false>        # Default: true (.env, .git, backups, keys, etc.)
-    enable_default_allow_patterns <true|false>  # Default: true (/robots.txt, /favicon.ico, etc.)
+    enable_default_allow_patterns <true|false>  # Default: true (/robots.txt, /sitemap.xml, /.well-known/*)
     check_query <true|false>                    # Default: false (inspect URI query strings)
     check_headers <headers...>                  # Optional: inspect forwarded headers (e.g. X-Forwarded-Uri X-Rewrite-URL)
 
@@ -244,7 +244,7 @@ To resolve this, declare directive ordering in your Caddyfile's global options b
 | `debug` | `bool` | `false` | Enables verbose diagnostic logging in Caddy's logger. |
 | `security_log` | `bool` | `true` | Emits single-line structured JSON security events on stdout for CrowdSec, SIEMs, or log aggregators on blocked requests. |
 | `enable_default_patterns` | `bool` | `true` | Blocks high-risk files (`.env`, `.git`, `.aws`, `.ssh`, `.sql`, `.bak`, etc.). |
-| `enable_default_allow_patterns` | `bool` | `true` | Whitelists standard files like `/robots.txt`, `/favicon.ico`, `/sitemap.xml`. |
+| `enable_default_allow_patterns` | `bool` | `true` | Whitelists standard files like `/robots.txt`, `/sitemap.xml`, `/.well-known/*`. |
 | `check_query` | `bool` | `false` | When enabled, also evaluates query parameters for sensitive file targets. |
 | `block_patterns` | `list` | `[]` | Additional regex patterns to intercept. |
 | `allow_patterns` | `list` | `[]` | Regex patterns that should always be allowed through. |
